@@ -1,19 +1,29 @@
+import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import CoPilot from '../dashboard/CoPilot';
 import { useStore, isLate, ZONES } from '../../context/DataContext';
 
 export default function Navbar() {
   const s = useStore();
+  const late = s.orders.filter(isLate).length;
   return (
-        <header className="flex flex-wrap items-center gap-2">
-          <select className="field !w-auto" aria-label="Zone" value={s.zone} disabled={!s.manager} onChange={(e) => s.setZone(e.target.value)}>
-            {['All Jaipur', ...Object.keys(ZONES)].map((z) => <option key={z}>{z}</option>)}
-          </select>
-          <input className="field order-last !w-full sm:order-none sm:!w-64" placeholder="Search order ID or restaurant" value={s.search} onChange={(e) => s.setSearch(e.target.value)} />
-          <button className="ghost !w-auto" onClick={() => s.setSim(!s.sim)}>Simulation {s.sim ? 'ON' : 'OFF'}</button>
-          <button className="ghost !w-auto" onClick={() => s.setSpeed(s.speed === 1 ? 2 : 1)}>{s.speed}x</button>
-          <span className="flex gap-1 text-red-400"><Bell size={20} />{s.orders.filter(isLate).length} late</span>
-          <button className="btn !w-auto" onClick={s.addOrder}>New order</button>
+        <header className="space-y-2">
+          <div className="flex items-center gap-2">
+            <select className="field !w-auto min-w-0 flex-1 md:flex-none" aria-label="Zone" value={s.zone} disabled={!s.manager} onChange={(e) => s.setZone(e.target.value)}>
+              {['All Jaipur', ...Object.keys(ZONES)].map((z) => <option key={z}>{z}</option>)}
+            </select>
+            <button className="btn !w-auto shrink-0" onClick={s.addOrder}>+ Order</button>
+            <Link to="/orders" className="relative ml-auto shrink-0 rounded-lg border border-slate-600 p-2" aria-label={`${late} late orders`}>
+              <Bell size={22} />
+              {late > 0 && <span className="absolute -right-2 -top-2 min-w-5 rounded-full bg-red-500 px-1 text-center text-xs font-bold leading-5 text-white">{late}</span>}
+            </Link>
+          </div>
+          <input className="field md:!w-80" placeholder="Search order ID or restaurant" value={s.search} onChange={(e) => s.setSearch(e.target.value)} />
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-slate-400">Demo:</span>
+            <button className="ghost !w-auto !py-1" onClick={() => s.setSim(!s.sim)}>Rider movement {s.sim ? 'ON' : 'OFF'}</button>
+            <button className="ghost !w-auto !py-1" onClick={() => s.setSpeed(s.speed === 1 ? 2 : 1)}>Speed {s.speed}x</button>
+          </div>
           <CoPilot />
         </header>
   );

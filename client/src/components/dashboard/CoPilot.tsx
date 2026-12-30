@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bot } from 'lucide-react';
 import { api } from '../../lib/api';
 
 const PROMPTS = [
@@ -10,6 +11,7 @@ const PROMPTS = [
 export default function CoPilot() {
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
+  const [used, setUsed] = useState(false);
   const [asked, setAsked] = useState('');
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,7 +29,12 @@ export default function CoPilot() {
 
   return (
     <>
-      <button className="ghost !w-auto" onClick={() => setOpen(true)}>✨ Co-Pilot</button>
+      {!open && (
+        <div className="fixed bottom-20 right-3 z-[1050] flex items-center gap-2 md:bottom-6 md:right-6">
+          {!used && <span className="rounded-2xl rounded-br-none bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-lg">How may I help you?</span>}
+          <button className="grid h-14 w-14 cursor-pointer place-items-center rounded-full bg-[#FC8019] text-slate-900 shadow-lg" aria-label="Open Ops Co-Pilot" onClick={() => { setOpen(true); setUsed(true); }}><Bot size={30} /></button>
+        </div>
+      )}
       {open && (
         <aside className="fixed inset-y-0 right-0 z-[1200] flex w-full flex-col bg-slate-950 sm:max-w-sm sm:border-l sm:border-slate-700">
           <header className="flex items-center justify-between border-b border-slate-800 p-4">
@@ -44,7 +51,7 @@ export default function CoPilot() {
               {PROMPTS.map(([label, text]) => <button key={label} className="ghost !w-auto shrink-0 !rounded-full !px-3 !py-1 text-sm" disabled={busy} onClick={() => ask(text, label)}>{label}</button>)}
             </div>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); ask(question, question); setQuestion(''); }}>
-              <input className="field min-w-0" aria-label="Question" placeholder="Ask about orders or riders" maxLength={300} value={question} onChange={(e) => setQuestion(e.target.value)} required />
+              <input className="field min-w-0" aria-label="Question" placeholder="Type something…" maxLength={300} value={question} onChange={(e) => setQuestion(e.target.value)} required />
               <button className="btn !w-auto" disabled={busy}>Ask</button>
             </form>
             <small className="block text-slate-400">AI can make mistakes. Check numbers on the dashboard.</small>
