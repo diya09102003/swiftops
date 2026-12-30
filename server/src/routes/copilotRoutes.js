@@ -14,6 +14,12 @@ async function liveFacts(query, hub) {
   return zones.map((z) => ({ ...z, free_riders: free.filter((r) => r.zone === z.zone).map((r) => r.name) }));
 }
 
+// The panel shows plain text, so remove any markdown the model still adds
+const clean = (text) => text.replace(/\*\*|__|`|^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ');
+
+const GREETING = /^(hi+|hii+|hello+|hey+|namaste|good (morning|afternoon|evening))[\s!.]*$/i;
+const WELCOME = 'Hello! I am your Ops Co-Pilot. I can help you with:\n• Late orders in each zone\n• Free and busy riders\n• A quick shift brief\nWhat would you like to check?';
+
 const plain = (facts) => facts.map((z) => `${z.zone}: ${z.active} active, ${z.late} late, free riders: ${z.free_riders.join(', ') || 'none'}`).join('\n');
 
 async function askGroq(question, facts) {
@@ -27,7 +33,7 @@ async function askGroq(question, facts) {
       temperature: 0.2,
       max_completion_tokens: 900,
       messages: [
-        { role: 'system', content: 'You are an operations assistant. Answer only from the JSON data, in the language of the question, in at most 3 short bullet points, plain text. An order is late after 35 minutes. The data has no delay causes: never invent traffic or kitchen reasons. If the data cannot answer, say so.' },
+        { role: 'system', content: 'You are Ops Co-Pilot, a professional assistant for a delivery operations team. Reply in the language and script of the question (Hinglish gets Hinglish). Start with a one-line direct answer, then at most 4 short lines, each starting with "• ". Plain text only: no markdown, no asterisks, no headings. Use only the JSON data. An order is late after 35 minutes. The data has no delay causes: if asked why, say the cause is not recorded and report the stage where late orders are stuck. Never invent traffic or kitchen reasons. For questions outside orders and riders, say politely what you can help with.' },
         { role: 'user', content: `Data: ${JSON.stringify(facts)}\nQuestion: ${question}` },
       ],
     }),
@@ -43,10 +49,11 @@ export function copilotRoutes(query) {
   router.post('/', async (req, res) => {
     const question = String(req.body?.question ?? '').trim();
     if (!question || question.length > 300) return fail(res, 400, 'Ask a question of up to 300 characters');
+    if (GREETING.test(question)) return res.json({ answer: WELCOME, ai: true });
     const facts = await liveFacts(query, req.user.hub);
     if (!process.env.GROQ_API_KEY) return res.json({ answer: plain(facts), ai: false });
     try {
-      res.json({ answer: await askGroq(question, facts), ai: true });
+      res.json({ answer: clean(await askGroq(question, facts)), ai: true });
     } catch (err) {
       console.error('Co-pilot:', err.message);
       res.json({ answer: plain(facts), ai: false });

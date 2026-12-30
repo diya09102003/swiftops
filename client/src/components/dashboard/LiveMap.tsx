@@ -6,7 +6,7 @@ export default function LiveMap() {
   const { orders, riders, busy } = useStore();
   const active = orders.filter((o) => !o.delivered);
   return (
-        <MapContainer center={[26.881, 75.785]} zoom={12} className="isolate h-[500px] rounded-xl">
+        <MapContainer center={[26.881, 75.785]} zoom={12} className="isolate h-[320px] md:h-[500px] rounded-xl">
           <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap contributors" />
           {riders.map((r) => {
             const late = active.some((o) => o.riderId === r.id && isLate(o));
