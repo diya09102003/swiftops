@@ -16,7 +16,6 @@ export default function Navbar() {
               {['All Jaipur', ...Object.keys(ZONES)].map((z) => <option key={z} value={z}>{z === 'All Jaipur' ? 'All zones' : z}</option>)}
             </select>
             <AddForm kind="order" />
-            {s.manager && <AddForm kind="zone" />}
             <Link to="/orders" className="relative ml-auto shrink-0 rounded-lg border border-slate-600 p-2" aria-label={`${late} late orders`}>
               <Bell size={22} />
               {late > 0 && <span className="absolute -right-2 -top-2 min-w-5 rounded-full bg-red-500 px-1 text-center text-xs font-bold leading-5 text-white">{late}</span>}

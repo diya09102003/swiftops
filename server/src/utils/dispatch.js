@@ -6,7 +6,7 @@ export async function dispatch(query, hubId) {
     try {
       await query(`UPDATE orders SET rider_id = (
           SELECT r.id FROM riders r JOIN hubs h ON h.id = r.hub_id
-          WHERE r.hub_id = orders.hub_id AND NOT EXISTS (SELECT 1 FROM orders a WHERE a.rider_id = r.id AND a.delivered_at IS NULL)
+          WHERE r.hub_id = orders.hub_id AND r.online AND r.id <> ALL(orders.rejected_by) AND NOT EXISTS (SELECT 1 FROM orders a WHERE a.rider_id = r.id AND a.delivered_at IS NULL)
           ORDER BY power(CASE WHEN r.seen_at > now() - interval '2 minutes' THEN r.lat - h.lat ELSE ((r.id * 37) % 25 - 12) / 1000.0 END, 2)
             + power(CASE WHEN r.seen_at > now() - interval '2 minutes' THEN r.lng - h.lng ELSE ((r.id * 53) % 25 - 12) / 1000.0 END, 2), r.id
           LIMIT 1)

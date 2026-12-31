@@ -19,6 +19,7 @@ export default function AddForm({ kind }: { kind: 'order' | 'rider' | 'zone' }) 
       const res = await api({ order: '/orders', rider: '/riders', zone: '/hubs' }[kind], data);
       setMessage(kind === 'zone' ? 'Zone added. Now add riders to it.' : kind === 'rider' ? 'Rider added.' : res.rider ? `#ORD-${res.id} created and given to ${res.rider}.` : `#ORD-${res.id} created. Waiting for a free rider.`);
       form.reset();
+      if (kind === 'zone') { await s.reload(); setOpen(false); }
     } catch (err) { setMessage((err as Error).message); }
     setBusy(false);
   }

@@ -1,3 +1,4 @@
+import AddForm from '../components/dashboard/AddForm';
 import { useState } from 'react';
 import { api } from '../lib/api';
 import { useStore, isLate } from '../context/DataContext';
@@ -23,7 +24,8 @@ export default function ControlTower() {
         <div className="card space-y-2 text-center">
           <h2 className="text-lg font-bold">Your workspace is empty</h2>
           <p className="text-slate-400">Load sample data to explore, or start fresh: add a zone, then riders and orders.</p>
-          <button className="btn !w-auto" onClick={() => run('/workspace/demo')}>Load demo data</button>
+          <button className="btn !w-auto" onClick={() => run('/workspace/demo')}>Load demo data</button>{' '}
+          <AddForm kind="zone" />
         </div>
       )}
       {own && hubs.length > 0 && <button className="ghost !w-auto" onClick={() => (confirming ? run('/workspace/clear') : setConfirming(true))}>{confirming ? 'Tap again to delete all your data' : 'Clear my data'}</button>}

@@ -29,9 +29,33 @@ export function riderRoutes(query, notify) {
   });
 
   router.get('/me', async (req, res) => {
-    const [rider] = await query('SELECT name FROM riders WHERE id = $1', [req.user.rider]);
-    const [order] = await query('SELECT o.id, o.restaurant, o.amount, h.name AS zone, o.picked_at IS NOT NULL AS picked FROM orders o JOIN hubs h ON h.id = o.hub_id WHERE o.rider_id = $1 AND o.delivered_at IS NULL', [req.user.rider]);
-    res.json({ name: rider.name, order: order ?? null });
+    const [rider] = await query('SELECT name, online FROM riders WHERE id = $1', [req.user.rider]);
+    const [order] = await query('SELECT o.id, o.restaurant, o.amount, h.name AS zone, o.picked_at IS NOT NULL AS picked, o.accepted_at IS NOT NULL AS accepted FROM orders o JOIN hubs h ON h.id = o.hub_id WHERE o.rider_id = $1 AND o.delivered_at IS NULL', [req.user.rider]);
+    res.json({ name: rider.name, online: rider.online, order: order ?? null });
+  });
+
+  router.post('/accept', async (req, res) => {
+    await query('UPDATE orders SET accepted_at = now() WHERE rider_id = $1 AND delivered_at IS NULL', [req.user.rider]);
+    notify();
+    res.json({ ok: true });
+  });
+
+  router.post('/reject', async (req, res) => {
+    const rows = await query('UPDATE orders SET rider_id = NULL, rejected_by = array_append(rejected_by, $1::int) WHERE rider_id = $1 AND delivered_at IS NULL AND accepted_at IS NULL AND picked_at IS NULL RETURNING hub_id', [req.user.rider]);
+    if (rows.length) await dispatch(query, rows[0].hub_id);
+    notify();
+    res.json({ ok: true });
+  });
+
+  router.post('/online', async (req, res) => {
+    const online = req.body?.online === true;
+    if (!online && (await query('SELECT 1 FROM orders WHERE rider_id = $1 AND delivered_at IS NULL AND picked_at IS NOT NULL', [req.user.rider])).length)
+      return fail(res, 409, 'Deliver the picked order first, or ask your supervisor.');
+    const [rider] = await query('UPDATE riders SET online = $1 WHERE id = $2 RETURNING hub_id', [online, req.user.rider]);
+    if (!online) await query('UPDATE orders SET rider_id = NULL, accepted_at = NULL WHERE rider_id = $1 AND delivered_at IS NULL', [req.user.rider]);
+    await dispatch(query, rider.hub_id);
+    notify();
+    res.json({ ok: true });
   });
 
   router.post('/location', async (req, res) => {

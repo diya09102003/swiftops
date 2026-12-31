@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { useStore } from '../context/DataContext';
 
 export default function FleetPage() {
-  const { riders, busy, orders } = useStore();
+  const { riders, busy, orders, reload } = useStore();
   const [link, setLink] = useState('');
 
   async function createLink(id: number) {
@@ -22,10 +22,11 @@ export default function FleetPage() {
       <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {riders.map((r) => (
           <div key={r.id} className="card">
-            <b>{r.name}</b><br />{r.zone}<br />{busy.has(r.id) ? '🟠 Busy' : '🟢 Available'} · {orders.filter((o) => o.delivered && o.riderId === r.id).length} delivered
+            <b>{r.name}</b><br />{r.zone}<br />{r.online === false ? '⚫ Offline' : busy.has(r.id) ? '🟠 Busy' : '🟢 Available'} · {orders.filter((o) => o.delivered && o.riderId === r.id).length} delivered
             {r.live && <p>📡 Live GPS</p>}
             {orders.filter((o) => !o.delivered && o.riderId === r.id).map((o) => <p key={o.id} className="text-sm">Now on #ORD-{o.id}</p>)}
-            <button className="ghost mt-2" onClick={() => createLink(r.id)}>Rider link</button>
+            <button className="ghost mt-2" onClick={() => createLink(r.id)}>Rider link</button>{' '}
+            <button className="ghost mt-2" onClick={() => api(`/riders/${r.id}/online`, { online: r.online === false }).then(reload).catch((err) => setLink(err.message))}>{r.online === false ? 'Set online' : 'Set offline'}</button>
           </div>
         ))}
       </div>

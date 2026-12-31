@@ -1,9 +1,12 @@
+import AddForm from '../components/dashboard/AddForm';
 import { useStore } from '../context/DataContext';
 
 export default function SurgeControl() {
   const { orders, hubs, saveSurge } = useStore();
   return (
     <>
+      <p className="text-sm text-slate-400">Zones are the areas you deliver in. Add each area once.</p>
+      <AddForm kind="zone" />
       <p>Surge is saved on the server and applied to the price of new orders.</p>
       {hubs.map((h) => (
         <label key={h.name} className="card block">

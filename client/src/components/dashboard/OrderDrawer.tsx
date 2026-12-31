@@ -10,10 +10,10 @@ export default function OrderDrawer({ order: open, status, onClose }: { order: O
           {!open.delivered && (
             <select className="field" aria-label="Assign rider" value="" onChange={(e) => assign(open.id, Number(e.target.value))}>
               <option value="" disabled>{open.riderId ? 'Re-assign rider' : 'Assign rider'}</option>
-              {allRiders.filter((r) => r.zone === open.zone && !busy.has(r.id)).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              {allRiders.filter((r) => r.zone === open.zone && r.online && !busy.has(r.id)).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           )}
-          {!open.delivered && !allRiders.some((r) => r.zone === open.zone && !busy.has(r.id)) && <p className="text-sm text-amber-400">All riders in {open.zone} are busy. A waiting order is assigned automatically when one becomes free.</p>}
+          {!open.delivered && !allRiders.some((r) => r.zone === open.zone && r.online && !busy.has(r.id)) && <p className="text-sm text-amber-400">All riders in {open.zone} are busy. A waiting order is assigned automatically when one becomes free.</p>}
           {open.riderId && !open.delivered && <button className="btn" onClick={() => deliver(open.id)}>Mark delivered</button>}
         </aside>
   );

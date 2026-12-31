@@ -10,7 +10,7 @@ async function liveFacts(query, hub, org) {
       count(o.id) FILTER (WHERE o.delivered_at IS NULL AND o.created_at < now() - interval '35 minutes' AND o.rider_id IS NOT NULL AND o.picked_at IS NULL)::int AS late_not_picked_up
     FROM hubs h LEFT JOIN orders o ON o.hub_id = h.id WHERE h.org_id = $2 AND ($1::int IS NULL OR h.id = $1) GROUP BY h.id ORDER BY h.id`, [hub, org]);
   const free = await query(`SELECT h.name AS zone, r.name FROM riders r JOIN hubs h ON h.id = r.hub_id
-    WHERE h.org_id = $2 AND ($1::int IS NULL OR r.hub_id = $1) AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.rider_id = r.id AND o.delivered_at IS NULL) ORDER BY r.id`, [hub, org]);
+    WHERE h.org_id = $2 AND ($1::int IS NULL OR r.hub_id = $1) AND r.online AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.rider_id = r.id AND o.delivered_at IS NULL) ORDER BY r.id`, [hub, org]);
   return zones.map((z) => ({ ...z, free_riders: free.filter((r) => r.zone === z.zone).map((r) => r.name) }));
 }
 

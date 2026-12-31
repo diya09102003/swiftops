@@ -9,7 +9,7 @@ export function authRoutes(query) {
   const session = async (res, user) => {
     const [hub] = await query('SELECT name FROM hubs WHERE id = $1', [user.hub_id]);
     const profile = { name: user.name, role: user.role, assignedHub: hub?.name ?? 'All Jaipur', own: user.org_id > 0 };
-    res.json({ profile, token: jwt.sign({ role: user.role, hub: user.hub_id, org: user.org_id }, SECRET, { expiresIn: '8h' }) });
+    res.json({ profile, token: jwt.sign({ role: user.role, hub: user.hub_id, org: user.org_id }, SECRET, { expiresIn: '7d' }) });
   };
 
   router.post('/signup', async (req, res) => {

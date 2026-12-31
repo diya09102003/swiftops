@@ -26,6 +26,8 @@ export async function createDb(dir = './pgdata') {
     'ALTER TABLE hubs DROP CONSTRAINT IF EXISTS hubs_name_key',
     'CREATE UNIQUE INDEX IF NOT EXISTS hubs_org_name ON hubs (org_id, name)',
     "UPDATE users SET org_id = id, role = 'CITY_MANAGER', hub_id = NULL WHERE org_id = 0 AND email NOT LIKE '%.demo@example.com'",
+    'ALTER TABLE riders ADD COLUMN IF NOT EXISTS online BOOLEAN NOT NULL DEFAULT true',
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS rejected_by INT[] NOT NULL DEFAULT '{}'",
   ]) await query(sql);
 
   if (!(await query('SELECT 1 FROM hubs LIMIT 1')).length) {

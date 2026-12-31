@@ -25,7 +25,7 @@ export function orderRoutes(query, notify) {
 
   router.post('/:id/assign', async (req, res) => {
     try {
-      changed(res, await query(`UPDATE orders o SET rider_id = r.id FROM riders r WHERE o.id = $1 AND r.id = $2 AND r.hub_id = o.hub_id
+      changed(res, await query(`UPDATE orders o SET rider_id = r.id, accepted_at = NULL, picked_at = NULL FROM riders r WHERE r.online AND o.id = $1 AND r.id = $2 AND r.hub_id = o.hub_id
         AND o.delivered_at IS NULL AND ($3::int IS NULL OR o.hub_id = $3) AND o.rider_id IS NOT DISTINCT FROM $4::int AND o.hub_id IN (SELECT id FROM hubs WHERE org_id = $5) RETURNING o.id`, [Number(req.params.id) || 0, Number(req.body?.riderId) || 0, req.user.hub, req.body?.expectedRiderId ?? null, req.user.org]), 'Order was already changed or assignment is not allowed. Check the current rider.');
     } catch (err) {
       if (err.code !== '23505') throw err;

@@ -7,7 +7,7 @@ import { useStore } from '../../context/DataContext';
 export default function Sidebar() {
   const { profile } = useAuth();
   const s = useStore();
-  const links = [['/', 'Control tower', Map], ['/orders', 'Orders', ClipboardList], ['/riders', 'Riders', Bike], ['/surge-control', 'Surge control', Zap], ['/analytics', 'Analytics', BarChart3]] as const;
+  const links = [['/', 'Control tower', Map], ['/orders', 'Orders', ClipboardList], ['/riders', 'Riders', Bike], ['/surge-control', 'Zones & surge', Zap], ['/analytics', 'Analytics', BarChart3]] as const;
   return (
       <nav className="fixed inset-x-0 bottom-0 z-[1100] flex justify-around bg-slate-950 px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:static md:block md:space-y-1 md:p-3">
         <h1 className="hidden md:block p-2 text-2xl font-bold text-[#FC8019]">SwiftOps</h1>

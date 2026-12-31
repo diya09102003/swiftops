@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 
-type Me = { name: string; order: { id: number; restaurant: string; zone: string; amount: number; picked: boolean } | null };
+type Me = { name: string; online: boolean; order: { id: number; restaurant: string; zone: string; amount: number; picked: boolean; accepted: boolean } | null };
 
 export default function RiderPage() {
   const token = location.hash.slice(1) || localStorage.getItem('riderToken') || '';
@@ -17,6 +17,7 @@ export default function RiderPage() {
   const [message, setMessage] = useState('');
   const fail = (err: Error) => setMessage(err.message);
   const load = () => api('/rider/me', undefined, token).then(setMe).catch(fail);
+  const send = (path: string, body: object = {}) => api(path, body, token).then(load).catch(fail);
 
   useEffect(() => {
     load();
@@ -58,7 +59,13 @@ export default function RiderPage() {
       <h1 className="text-2xl font-bold text-[#FC8019]">{me?.name ?? 'Rider'}</h1>
       <div className="card">{me?.order ? `#ORD-${me.order.id}: ${me.order.restaurant} to ${me.order.zone}, ₹${me.order.amount}` : 'No active order'}</div>
       <button className="btn" onClick={() => setSharing(!sharing)}>{sharing ? 'Stop sharing location' : 'Share my location'}</button>
-      {me?.order && <button className="ghost" onClick={() => api(me.order?.picked ? '/rider/deliver' : '/rider/pickup', {}, token).then(load).catch(fail)}>{me.order.picked ? 'Delivered' : 'Picked Up'}</button>}
+      {me?.order && !me.order.accepted && !me.order.picked ? (
+        <div className="grid grid-cols-2 gap-2">
+          <button className="btn" onClick={() => send('/rider/accept')}>Accept</button>
+          <button className="ghost" onClick={() => send('/rider/reject')}>Reject</button>
+        </div>
+      ) : me?.order && <button className="ghost" onClick={() => send(me.order?.picked ? '/rider/deliver' : '/rider/pickup')}>{me.order.picked ? 'Delivered' : 'Picked Up'}</button>}
+      {me && <button className="ghost" onClick={() => send('/rider/online', { online: !me.online })}>{me.online ? '🟢 Online, tap to go offline' : '⚫ Offline, tap to go online'}</button>}
       {install && <button className="ghost" onClick={() => { install.prompt(); setInstall(null); }}>Install app</button>}
       {sharing && <p className="text-sm text-amber-300">Keep this app open. Location stops if you lock the phone or switch apps.</p>}
       <p role="status">{message}</p>
