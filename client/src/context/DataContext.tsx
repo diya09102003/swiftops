@@ -7,7 +7,7 @@ import { useAuth } from './AuthContext';
 
 export const ZONES: Record<string, [number, number]> = { 'Malviya Nagar': [26.853, 75.815], 'Vaishali Nagar': [26.9115, 75.743], 'C-Scheme': [26.9124, 75.8], 'Tonk Road': [26.87, 75.795] };
 export type Rider = { id: number; name: string; zone: string; pos: [number, number]; live?: boolean; online?: boolean };
-export type Order = { id: number; zone: string; restaurant: string; amount: number; age: number; riderId?: number; delivered: boolean };
+export type Order = { id: number; zone: string; restaurant: string; amount: number; age: number; riderId?: number; delivered: boolean; accepted?: boolean; picked?: boolean };
 
 export const isLate = (o: Order) => !o.delivered && o.age > 35;
 
