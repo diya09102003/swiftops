@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { startSession } from '../services/authService';
 
-const DEMOS = [['Login as City Manager (full access)', 'CITY_MANAGER'], ['Login as Hub Supervisor (restricted)', 'POD_SUPERVISOR']];
+const DEMOS = [['City Manager', 'CITY_MANAGER'], ['Hub Supervisor', 'POD_SUPERVISOR']];
 
 export default function LoginPage() {
   const [signup, setSignup] = useState(false);
@@ -11,6 +11,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+  const [art, setArt] = useState(true);
 
   async function run(task: () => Promise<unknown>) {
     setBusy(true);
@@ -26,32 +28,42 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen md:grid-cols-2">
-      <section className="flex flex-col justify-center bg-slate-950 p-12">
-        <h1 className="text-5xl font-bold text-[#FC8019]">SwiftOps</h1>
-        <p className="mt-3 text-slate-300">Hyperlocal fleet and logistics command center. Concept project with sample data.</p>
-      </section>
-      <form onSubmit={submit} className="m-auto w-full max-w-md space-y-3 p-6">
-        <div className="flex gap-2">
-          <button type="button" className={signup ? 'ghost' : 'btn'} onClick={() => setSignup(false)}>Log in</button>
-          <button type="button" className={signup ? 'btn' : 'ghost'} onClick={() => setSignup(true)}>Create account</button>
-        </div>
-        {signup && <>
-          <input className="field" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} required />
-          <p className="text-sm text-slate-400">Your account gets its own workspace and you are its City Manager.</p>
-        </>}
-        <input className="field" type="email" placeholder="Work email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input className="field" type="password" placeholder="Password (8+ characters)" minLength={signup ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} required />
-        {!signup && <button type="button" className="text-sm text-[#FC8019]" onClick={() => run(async () => {
-          if (!email) throw new Error('Enter your email first.');
-          await api('/auth/forgot', { email }, null);
-          setMessage('If this email is registered, a reset link has been sent.');
-        })}>Forgot password?</button>}
-        <button className="btn" disabled={busy}>{signup ? 'Create account' : 'Log in'}</button>
-        <p className="pt-3 text-center text-sm text-slate-400">Instant recruiter access (no signup)</p>
-        {DEMOS.map(([label, role]) => <button type="button" key={role} className="ghost" disabled={busy} onClick={() => run(() => startSession('/auth/demo', { role }))}>{label}</button>)}
-        {message && <p role="status" className="text-amber-300">{message}</p>}
-      </form>
+    <main className="flex min-h-dvh flex-col bg-slate-950 md:grid md:place-items-center md:p-6">
+      <div className="flex w-full flex-1 flex-col md:grid md:min-h-[640px] md:max-w-5xl md:flex-none md:grid-cols-2 md:overflow-hidden md:rounded-[2rem] md:bg-slate-900 md:shadow-2xl">
+        <section className="flex flex-col items-center justify-center bg-gradient-to-br from-[#fff7ed] to-[#ffe4c7] px-6 pb-12 pt-8 text-center text-slate-900 md:rounded-r-[45%_50%] md:p-10">
+          <h1 className="text-4xl font-extrabold text-[#ea6a00] md:text-5xl">SwiftOps</h1>
+          <p className="mt-2 max-w-xs text-sm font-medium md:text-base">Riders, orders and delays, live on one screen.</p>
+          {art ? <img src="/login-hero.png" alt="" onError={() => setArt(false)} className="mt-4 max-h-48 w-full max-w-md object-contain md:max-h-96" />
+            : <div aria-hidden className="mt-4 text-6xl md:text-8xl">🛵</div>}
+        </section>
+
+        <form onSubmit={submit} className="-mt-6 flex-1 space-y-3 rounded-t-3xl bg-slate-900 px-6 py-7 md:mt-0 md:self-center md:rounded-none md:px-12">
+          <div className="mx-auto w-full max-w-sm space-y-3">
+            <h2 className="text-3xl font-bold">{signup ? 'Create account' : 'Welcome back'}</h2>
+            <p className="text-sm text-slate-400">{signup ? 'You get your own workspace as City Manager.' : 'Log in to your control tower.'}</p>
+            {signup && <input className="field !rounded-full !px-5 !py-3" aria-label="Full name" autoComplete="name" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} required />}
+            <input className="field !rounded-full !px-5 !py-3" type="email" aria-label="Email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <div className="relative">
+              <input className="field !rounded-full !px-5 !py-3 !pr-20" type={show ? 'text' : 'password'} aria-label="Password" autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'Password (8+ characters)' : 'Password'} minLength={signup ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <button type="button" className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-[#FC8019]" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button>
+            </div>
+            {!signup && <button type="button" className="block w-full text-right text-sm text-[#FC8019]" onClick={() => run(async () => {
+              if (!email) throw new Error('Enter your email first.');
+              await api('/auth/forgot', { email }, null);
+              setMessage('If this email is registered, a reset link has been sent.');
+            })}>Forgot password?</button>}
+            <button className="btn w-full !rounded-full !py-3" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'}</button>
+            {message && <p role="status" className="text-center text-sm text-amber-300">{message}</p>}
+            <p className="text-center text-sm text-slate-400">{signup ? 'Already have an account?' : 'New to SwiftOps?'}{' '}
+              <button type="button" className="font-semibold text-[#FC8019]" onClick={() => { setSignup(!signup); setMessage(''); }}>{signup ? 'Log in' : 'Create account'}</button>
+            </p>
+            <p className="pt-2 text-center text-xs uppercase tracking-wide text-slate-500">Try the demo, no signup</p>
+            <div className="grid grid-cols-2 gap-2">
+              {DEMOS.map(([label, role]) => <button type="button" key={role} className="ghost !rounded-full !px-2 text-sm" disabled={busy} onClick={() => run(() => startSession('/auth/demo', { role }))}>{label}</button>)}
+            </div>
+          </div>
+        </form>
+      </div>
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import ZonePicker from './ZonePicker';
 import { useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
 import { useStore, ZONES } from '../../context/DataContext';
@@ -27,9 +28,9 @@ export default function AddForm({ kind }: { kind: 'order' | 'rider' | 'zone' }) 
       <button type="button" className="btn !w-auto shrink-0" onClick={() => { setOpen(true); setMessage(''); }}>+ {{ order: 'Order', rider: 'Add rider', zone: 'Zone' }[kind]}</button>
       {open && (
         <div className="fixed inset-0 z-[1200] grid place-items-center bg-black/70 p-4">
-          <form className="w-full max-w-sm space-y-3 rounded-xl bg-slate-950 p-5" onSubmit={submit}>
+          <form className="max-h-full w-full max-w-sm space-y-3 overflow-y-auto rounded-xl bg-slate-950 p-5" onSubmit={submit}>
             <h2 className="text-lg font-bold">{{ order: 'New order', rider: 'New rider', zone: 'New zone' }[kind]}</h2>
-            {kind === 'zone' ? <input className="field" name="name" placeholder="Area, City (e.g. Andheri, Mumbai)" maxLength={60} required /> : <>
+            {kind === 'zone' ? <ZonePicker /> : <>
             {kind === 'order' ? <>
               <input className="field" name="restaurant" placeholder="Restaurant name" maxLength={60} required />
               <input className="field" name="amount" type="number" min={1} max={100000} defaultValue={250} aria-label="Amount in rupees" required />
