@@ -9,6 +9,7 @@ import { hubRoutes } from './routes/hubRoutes.js';
 import { requireAuth } from './middleware/requireAuth.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
+import { fleetRoutes } from './routes/fleetRoutes.js';
 import { orderRoutes } from './routes/orderRoutes.js';
 
 export function createApp(query, notify = () => {}) {
@@ -26,6 +27,7 @@ export function createApp(query, notify = () => {}) {
   app.use('/api/copilot', requireAuth, rateLimit({ windowMs: 60 * 1000, limit: 5, message: { error: 'Please wait a minute before asking again.' } }), copilotRoutes(query));
   app.use('/api/hubs', requireAuth, hubRoutes(query, notify));
   app.use('/api/dashboard', requireAuth, dashboardRoutes(query));
+  app.use('/api/riders', requireAuth, fleetRoutes(query, notify));
   app.use('/api/orders', requireAuth, orderRoutes(query, notify));
   // In production the same server also serves the built frontend
   const dist = fileURLToPath(new URL('../../client/dist', import.meta.url));

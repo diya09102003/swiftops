@@ -6,7 +6,6 @@ import { moveRiders } from '../utils/simulationEngine';
 import { useAuth } from './AuthContext';
 
 export const ZONES: Record<string, [number, number]> = { 'Malviya Nagar': [26.853, 75.815], 'Vaishali Nagar': [26.9115, 75.743], 'C-Scheme': [26.9124, 75.8], 'Tonk Road': [26.87, 75.795] };
-const NAMES = Object.keys(ZONES);
 export type Rider = { id: number; name: string; zone: string; pos: [number, number]; live?: boolean };
 export type Order = { id: number; zone: string; restaurant: string; amount: number; age: number; riderId?: number; delivered: boolean };
 
@@ -29,6 +28,7 @@ function useData() {
     try {
       const data = await getDashboard();
       setOrders(data.orders);
+      for (const h of data.hubs) ZONES[h.name] = [h.lat, h.lng];
       setHubs(data.hubs);
       setRiders((old) => data.riders.map((r: Rider & { lat: number; lng: number }) => ({ ...r,
         pos: r.live ? [(r as any).gpsLat, (r as any).gpsLng] : old.find((x) => x.id === r.id)?.pos ?? [r.lat + ((r.id * 37) % 25 - 12) / 1000, r.lng + ((r.id * 53) % 25 - 12) / 1000] })));

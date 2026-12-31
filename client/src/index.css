@@ -6,3 +6,7 @@ body { @apply bg-slate-900 text-slate-100; }
 button { -webkit-tap-highlight-color: transparent; }
 .field { font-size: 16px; }
 .card { @apply rounded-xl bg-slate-800 p-4; }
+
+/* Riders glide between positions; zooming stays instant */
+.rider-pin { transition: transform 1s linear; }
+.leaflet-zoom-anim .rider-pin { transition: transform 0.25s; }

@@ -11,10 +11,16 @@ export function orderRoutes(query, notify) {
   };
 
   router.post('/', async (req, res) => {
-    const rows = await query(`INSERT INTO orders (hub_id, restaurant, amount) SELECT id, 'Spice Hub', round(250 * surge::numeric)::int FROM hubs
-      WHERE name = $1 AND ($2::int IS NULL OR id = $2) RETURNING hub_id`, [String(req.body?.zone), req.user.hub]);
-    if (rows.length) await dispatch(query, rows[0].hub_id);
-    changed(res, rows, 'You cannot create orders in this zone');
+    const restaurant = String(req.body?.restaurant ?? '').trim().slice(0, 60) || 'Spice Hub';
+    const amount = Math.round(Number(req.body?.amount ?? 250));
+    if (!(amount >= 1 && amount <= 100000)) return fail(res, 400, 'Enter an amount between 1 and 100000');
+    const [order] = await query(`INSERT INTO orders (hub_id, restaurant, amount) SELECT id, $3, round($4::int * surge::numeric)::int FROM hubs
+      WHERE name = $1 AND ($2::int IS NULL OR id = $2) RETURNING id, hub_id`, [String(req.body?.zone), req.user.hub, restaurant, amount]);
+    if (!order) return fail(res, 409, 'You cannot create orders in this zone');
+    await dispatch(query, order.hub_id);
+    const [given] = await query('SELECT r.name FROM orders o JOIN riders r ON r.id = o.rider_id WHERE o.id = $1', [order.id]);
+    notify();
+    res.json({ ok: true, id: order.id, rider: given?.name ?? null });
   });
 
   router.post('/:id/assign', async (req, res) => {
