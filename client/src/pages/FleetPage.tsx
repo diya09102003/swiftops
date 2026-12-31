@@ -49,7 +49,6 @@ export default function FleetPage() {
                   <a className="btn block !py-2 text-center" target="_blank" rel="noreferrer" onClick={() => markShared(r.id)} href={`https://wa.me/?text=${encodeURIComponent(`Hi ${r.name}, open your SwiftOps rider screen: ${panel.url}`)}`}>Send on WhatsApp</a>
                   <div className="flex gap-2">
                     <button className="ghost !py-2" onClick={() => copy(r.id, panel.url!)}>Copy link</button>
-                    <a className="ghost block !py-2 text-center" target="_blank" rel="noreferrer" href={panel.url}>Open</a>
                   </div>
                 </>}
                 {panel.note && <p role="status" className="text-amber-300">{panel.note}</p>}

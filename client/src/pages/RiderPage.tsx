@@ -5,7 +5,7 @@ type Me = { name: string; online: boolean; order: { id: number; restaurant: stri
 
 export default function RiderPage() {
   const token = location.hash.slice(1) || localStorage.getItem('riderToken') || '';
-  if (location.hash) localStorage.setItem('riderToken', token);
+  if (location.hash && !localStorage.getItem('token')) localStorage.setItem('riderToken', token);
   const [install, setInstall] = useState<any>(null);
   useEffect(() => {
     const save = (e: Event) => { e.preventDefault(); setInstall(e); };
