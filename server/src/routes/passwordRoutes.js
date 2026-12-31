@@ -7,6 +7,17 @@ import { fail } from '../utils/http.js';
 const sha = (v) => createHash('sha256').update(v).digest('hex');
 
 async function sendLink(email, link) {
+  // Render's free plan blocks SMTP ports, so send through Brevo's HTTPS API
+  if (process.env.BREVO_API_KEY) {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ sender: { email: process.env.MAIL_FROM, name: 'SwiftOps' }, to: [{ email }], subject: 'Reset your SwiftOps password', textContent: `This link works for 15 minutes: ${link}` }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) throw new Error(`Brevo returned ${res.status}`);
+    return;
+  }
   if (process.env.SMTP_URL) return nodemailer.createTransport(process.env.SMTP_URL).sendMail({ from: process.env.MAIL_FROM, to: email, subject: 'Reset your SwiftOps password', text: `This link works for 15 minutes: ${link}` });
   if (process.env.NODE_ENV !== 'production') console.log(`Password reset link for ${email}: ${link}`);
 }

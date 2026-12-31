@@ -15,7 +15,7 @@ export default function Sidebar() {
           <NavLink key={to} to={to} end className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2 text-center text-[11px] leading-tight md:flex-row md:gap-3 md:px-3 md:text-left md:text-base ${isActive ? 'bg-[#FC8019] text-slate-900' : ''}`}><Icon size={20} />{label}</NavLink>
         ))}
         <p className="hidden md:block px-3 pt-6 text-sm">{profile?.name}<br />{s.manager ? 'City Manager' : 'Hub Supervisor'}</p>
-        <button className="flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] md:flex-row md:gap-3 md:px-3 md:text-base" onClick={logout}><LogOut size={20} />Log out</button>
+        <button className="hidden flex-col items-center gap-1 px-1 py-2 text-[11px] md:flex md:flex-row md:gap-3 md:px-3 md:text-base" onClick={logout}><LogOut size={20} />Log out</button>
       </nav>
   );
 }

@@ -9,7 +9,7 @@ export default function AnalyticsPage() {
   return (
     <>
       <button className="btn !w-auto" onClick={() => exportOrders(orders)}>Export CSV</button>
-      <div className="card"><h2>Orders by zone</h2><ResponsiveContainer height={260}><BarChart data={byZone}><XAxis dataKey="zone" /><YAxis /><Tooltip /><Bar dataKey="orders" fill="#FC8019" /></BarChart></ResponsiveContainer></div>
+      <div className="card"><h2>Orders by zone</h2><ResponsiveContainer height={260}><BarChart data={byZone}><XAxis dataKey="zone" interval={0} tick={{ fontSize: 11 }} /><YAxis /><Tooltip /><Bar dataKey="orders" fill="#FC8019" /></BarChart></ResponsiveContainer></div>
       <div className="card"><h2>Order status</h2><ResponsiveContainer height={260}><PieChart><Pie data={state} dataKey="value" innerRadius={60} label={({ name }) => name}>{state.map((s) => <Cell key={s.name} fill={s.color} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer></div>
     </>
   );

@@ -34,7 +34,7 @@ export default function LoginPage() {
       <form onSubmit={submit} className="m-auto w-full max-w-md space-y-3 p-6">
         <div className="flex gap-2">
           <button type="button" className={signup ? 'ghost' : 'btn'} onClick={() => setSignup(false)}>Log in</button>
-          <button type="button" className={signup ? 'btn' : 'ghost'} onClick={() => setSignup(true)}>Create demo account</button>
+          <button type="button" className={signup ? 'btn' : 'ghost'} onClick={() => setSignup(true)}>Create account</button>
         </div>
         {signup && <>
           <input className="field" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} required />

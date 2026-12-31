@@ -13,6 +13,7 @@ export default function OrderDrawer({ order: open, status, onClose }: { order: O
               {allRiders.filter((r) => r.zone === open.zone && !busy.has(r.id)).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           )}
+          {!open.delivered && !allRiders.some((r) => r.zone === open.zone && !busy.has(r.id)) && <p className="text-sm text-amber-400">All riders in {open.zone} are busy. A waiting order is assigned automatically when one becomes free.</p>}
           {open.riderId && !open.delivered && <button className="btn" onClick={() => deliver(open.id)}>Mark delivered</button>}
         </aside>
   );

@@ -15,12 +15,14 @@ export default function FleetPage() {
 
   return (
     <>
-      {link && <div className="card break-all">Private rider link, valid for 30 days. A new link cancels the old one:<br /><a className="underline" href={link} target="_blank" rel="noreferrer">{link}</a></div>}
+      {link && <div className="card break-all">Private rider link, valid for 30 days. A new link cancels the old one:<br /><a className="underline" href={link} target="_blank" rel="noreferrer">{link}</a><br />Send this to the rider. Their own phone shares the location.
+        {link.startsWith('http') && <button className="ghost mt-2 !w-auto" onClick={() => navigator.clipboard.writeText(link)}>Copy link</button>}</div>}
       <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {riders.map((r) => (
           <div key={r.id} className="card">
             <b>{r.name}</b><br />{r.zone}<br />{busy.has(r.id) ? '🟠 Busy' : '🟢 Available'} · {orders.filter((o) => o.delivered && o.riderId === r.id).length} delivered
             {r.live && <p>📡 Live GPS</p>}
+            {orders.filter((o) => !o.delivered && o.riderId === r.id).map((o) => <p key={o.id} className="text-sm">Now on #ORD-{o.id}</p>)}
             <button className="ghost mt-2" onClick={() => createLink(r.id)}>Rider link</button>
           </div>
         ))}

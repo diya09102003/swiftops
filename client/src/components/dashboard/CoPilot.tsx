@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bot } from 'lucide-react';
 import { api } from '../../lib/api';
 
@@ -12,6 +12,10 @@ export default function CoPilot() {
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [used, setUsed] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setUsed(true), 3000);
+    return () => clearTimeout(timer);
+  }, []);
   const [asked, setAsked] = useState('');
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
@@ -47,7 +51,7 @@ export default function CoPilot() {
             {reply && <p className="card mr-6 whitespace-pre-wrap leading-relaxed">{reply}</p>}
           </div>
           <footer className="space-y-2 border-t border-slate-800 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex flex-wrap gap-2">
               {PROMPTS.map(([label, text]) => <button key={label} className="ghost !w-auto shrink-0 !rounded-full !px-3 !py-1 text-sm" disabled={busy} onClick={() => ask(text, label)}>{label}</button>)}
             </div>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); ask(question, question); setQuestion(''); }}>

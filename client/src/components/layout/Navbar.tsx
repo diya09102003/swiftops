@@ -1,3 +1,5 @@
+import { LogOut } from 'lucide-react';
+import { logout } from '../../lib/api';
 import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import CoPilot from '../dashboard/CoPilot';
@@ -17,7 +19,9 @@ export default function Navbar() {
               <Bell size={22} />
               {late > 0 && <span className="absolute -right-2 -top-2 min-w-5 rounded-full bg-red-500 px-1 text-center text-xs font-bold leading-5 text-white">{late}</span>}
             </Link>
+            <button className="shrink-0 rounded-lg border border-slate-600 p-2 md:hidden" aria-label="Log out" onClick={logout}><LogOut size={22} /></button>
           </div>
+          <p className="text-xs text-slate-400">Signed in as {s.manager ? 'City Manager · all zones' : `Hub Supervisor · ${s.zone} only`}</p>
           <input className="field md:!w-80" placeholder="Search order ID or restaurant" value={s.search} onChange={(e) => s.setSearch(e.target.value)} />
           <div className="flex items-center gap-2 text-sm">
             <span className="text-slate-400">Demo:</span>
