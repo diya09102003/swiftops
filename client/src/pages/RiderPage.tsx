@@ -62,6 +62,7 @@ export default function RiderPage() {
       {install && <button className="ghost" onClick={() => { install.prompt(); setInstall(null); }}>Install app</button>}
       {sharing && <p className="text-sm text-amber-300">Keep this app open. Location stops if you lock the phone or switch apps.</p>}
       <p role="status">{message}</p>
+      <button className="text-sm text-slate-400 underline" onClick={() => { localStorage.removeItem('riderToken'); location.assign('/login'); }}>Not a rider? Go to staff login</button>
     </main>
   );
 }
