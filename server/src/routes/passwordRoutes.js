@@ -33,18 +33,19 @@ const html = (link) => `<!doctype html><html><head><meta name="viewport" content
 </td></tr></table></body></html>`;
 
 async function sendLink(email, link) {
+  const subject = `Reset your SwiftOps password (${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', second: '2-digit' })})`;
   // Render's free plan blocks SMTP ports, so send through Brevo's HTTPS API
   if (process.env.BREVO_API_KEY) {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ sender: { email: process.env.MAIL_FROM, name: 'SwiftOps' }, to: [{ email }], subject: 'Reset your SwiftOps password', textContent: `Reset your SwiftOps password (valid for 15 minutes): ${link}`, htmlContent: html(link) }),
+      body: JSON.stringify({ sender: { email: process.env.MAIL_FROM, name: 'SwiftOps' }, to: [{ email }], subject, textContent: `Reset your SwiftOps password (valid for 15 minutes): ${link}`, htmlContent: html(link) }),
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) throw new Error(`Brevo returned ${res.status}`);
     return;
   }
-  if (process.env.SMTP_URL) return nodemailer.createTransport(process.env.SMTP_URL).sendMail({ from: process.env.MAIL_FROM, to: email, subject: 'Reset your SwiftOps password', text: `Reset your SwiftOps password (valid for 15 minutes): ${link}`, html: html(link) });
+  if (process.env.SMTP_URL) return nodemailer.createTransport(process.env.SMTP_URL).sendMail({ from: process.env.MAIL_FROM, to: email, subject, text: `Reset your SwiftOps password (valid for 15 minutes): ${link}`, html: html(link) });
   if (process.env.NODE_ENV !== 'production') console.log(`Password reset link for ${email}: ${link}`);
 }
 

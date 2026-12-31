@@ -57,7 +57,7 @@ export default function LoginPage() {
             {!signup && <button type="button" className="block w-full text-right text-sm text-[#FC8019]" onClick={() => run(async () => {
               if (!email) throw new Error('Enter your email first.');
               await api('/auth/forgot', { email }, null);
-              setMessage('If this email is registered, a reset link has been sent.');
+              setMessage(`Check your inbox. If an account exists for ${email}, a reset link is on its way. Nothing yet? Check Spam and the spelling.`);
             })}>Forgot password?</button>}
             <button className="btn w-full !rounded-full !py-3 md:!py-2" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'}</button>
             {message && <p role="status" className="text-center text-sm text-amber-300">{message}</p>}
