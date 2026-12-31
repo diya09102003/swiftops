@@ -24,11 +24,13 @@ export default function Navbar() {
           </div>
           <p className="text-xs text-slate-400">Signed in as {s.manager ? 'City Manager · all zones' : `Hub Supervisor · ${s.zone} only`}</p>
           <input className="field md:!w-80" placeholder="Search order ID or restaurant" value={s.search} onChange={(e) => s.setSearch(e.target.value)} />
+          {!s.own && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-slate-400">Demo:</span>
             <button className="ghost !w-auto !py-1" onClick={() => s.setSim(!s.sim)}>Rider movement {s.sim ? 'ON' : 'OFF'}</button>
             <button className="ghost !w-auto !py-1" onClick={() => s.setSpeed(s.speed === 1 ? 2 : 1)}>Speed {s.speed}x</button>
           </div>
+          )}
           <CoPilot />
         </header>
   );

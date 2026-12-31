@@ -46,10 +46,11 @@ function useData() {
 
   // Rider movement is simulated in the browser and is not saved
   useEffect(() => {
-    if (!sim) return;
+    // Made-up movement is only for the demo; real accounts show where riders actually are
+    if (!sim || (profile as { own?: boolean } | null)?.own) return;
     const timer = setInterval(() => setRiders(moveRiders), 2000 / speed);
     return () => clearInterval(timer);
-  }, [sim, speed]);
+  }, [sim, speed, profile]);
 
   async function send(path: string, body: object) {
     setError('');
