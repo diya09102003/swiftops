@@ -8,17 +8,18 @@ export function authRoutes(query) {
   const router = Router();
   const session = async (res, user) => {
     const [hub] = await query('SELECT name FROM hubs WHERE id = $1', [user.hub_id]);
-    const profile = { name: user.name, role: user.role, assignedHub: hub?.name ?? 'All Jaipur' };
-    res.json({ profile, token: jwt.sign({ role: user.role, hub: user.hub_id }, SECRET, { expiresIn: '8h' }) });
+    const profile = { name: user.name, role: user.role, assignedHub: hub?.name ?? 'All Jaipur', own: user.org_id > 0 };
+    res.json({ profile, token: jwt.sign({ role: user.role, hub: user.hub_id, org: user.org_id }, SECRET, { expiresIn: '8h' }) });
   };
 
   router.post('/signup', async (req, res) => {
     const { name, email, password } = req.body ?? {};
     if (![name, email, password].every((v) => typeof v === 'string') || !name.trim() || !email.includes('@') || password.length < 8)
       return fail(res, 400, 'Name, valid email and a password of 8+ characters are required');
-    // The server picks the role: public signup can never create a manager
-    const [user] = await query(`INSERT INTO users (name, email, password_hash, role, hub_id) VALUES ($1, $2, $3, 'POD_SUPERVISOR', 1)
+    // Signup creates a new, empty workspace that only this account can see
+    let [user] = await query(`INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, 'CITY_MANAGER')
       ON CONFLICT (email) DO NOTHING RETURNING *`, [name.trim(), email.toLowerCase(), await bcrypt.hash(password, 10)]);
+    if (user) [user] = await query('UPDATE users SET org_id = id WHERE id = $1 RETURNING *', [user.id]);
     return user ? session(res, user) : fail(res, 409, 'Email is already registered');
   });
 

@@ -11,7 +11,7 @@ export function riderRoutes(query, notify) {
   // Staff create a private link for a rider in their own zone
   router.post('/:id/link', requireAuth, async (req, res) => {
     // A new link raises the version, which cancels every older link for this rider
-    const [rider] = await query('UPDATE riders SET link_version = link_version + 1 WHERE id = $1 AND ($2::int IS NULL OR hub_id = $2) RETURNING id, link_version', [Number(req.params.id) || 0, req.user.hub]);
+    const [rider] = await query('UPDATE riders SET link_version = link_version + 1 WHERE id = $1 AND ($2::int IS NULL OR hub_id = $2) AND hub_id IN (SELECT id FROM hubs WHERE org_id = $3) RETURNING id, link_version', [Number(req.params.id) || 0, req.user.hub, req.user.org]);
     if (!rider) return fail(res, 404, 'Rider not found');
     res.json({ token: jwt.sign({ role: 'RIDER', rider: rider.id, v: rider.link_version }, SECRET, { expiresIn: '30d' }) });
   });

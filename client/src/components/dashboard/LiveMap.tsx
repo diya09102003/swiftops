@@ -7,7 +7,7 @@ import { useStore, isLate, ZONES } from '../../context/DataContext';
 const scooter = (color: string, live?: boolean) => divIcon({
   className: 'rider-pin',
   iconSize: [34, 34],
-  html: `<div style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid ${color};box-shadow:0 2px 6px rgba(0,0,0,.4)${live ? `,0 0 0 5px ${color}55` : ''};font-size:19px">🛵</div>`,
+  html: `<div style="position:relative;width:34px;height:34px;font-size:28px;line-height:30px;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))">🛵<span style="position:absolute;left:12px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:${color};border:2px solid #fff${live ? `;box-shadow:0 0 0 5px ${color}55` : ''}"></span></div>`,
 });
 
 // Moves the map to the chosen zone, or fits all zones

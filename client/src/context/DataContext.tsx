@@ -28,6 +28,7 @@ function useData() {
     try {
       const data = await getDashboard();
       setOrders(data.orders);
+      Object.keys(ZONES).forEach((z) => delete ZONES[z]);
       for (const h of data.hubs) ZONES[h.name] = [h.lat, h.lng];
       setHubs(data.hubs);
       setRiders((old) => data.riders.map((r: Rider & { lat: number; lng: number }) => ({ ...r,
@@ -62,7 +63,8 @@ function useData() {
   const assign = (orderId: number, riderId: number) => send(`/orders/${orderId}/assign`, { riderId, expectedRiderId: orders.find((o) => o.id === orderId)?.riderId ?? null });
   const deliver = (orderId: number) => send(`/orders/${orderId}/deliver`, {});
   const addOrder = () => send('/orders', { zone: zone === 'All Jaipur' ? 'Malviya Nagar' : zone });
-  return { manager, zone, setZone, search, setSearch, sim, setSim, speed, setSpeed, busy, assign, deliver, addOrder, error, hubs, saveSurge,
+  const own = Boolean((profile as { own?: boolean } | null)?.own);
+  return { own, reload: load, manager, zone, setZone, search, setSearch, sim, setSim, speed, setSpeed, busy, assign, deliver, addOrder, error, hubs, saveSurge,
     orders: orders.filter(inZone), riders: riders.filter(inZone), allRiders: riders };
 }
 

@@ -38,7 +38,7 @@ export default function LoginPage() {
         </div>
         {signup && <>
           <input className="field" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} required />
-          <p className="text-sm text-slate-400">New accounts are Hub Supervisors for Malviya Nagar.</p>
+          <p className="text-sm text-slate-400">Your account gets its own workspace and you are its City Manager.</p>
         </>}
         <input className="field" type="email" placeholder="Work email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input className="field" type="password" placeholder="Password (8+ characters)" minLength={signup ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} required />

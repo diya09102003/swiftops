@@ -7,7 +7,7 @@ export default function AddForm({ kind }: { kind: 'order' | 'rider' | 'zone' }) 
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const own = s.zone === 'All Jaipur' ? 'Malviya Nagar' : s.zone;
+  const own = s.zone === 'All Jaipur' ? Object.keys(ZONES)[0] : s.zone;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

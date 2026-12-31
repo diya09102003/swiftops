@@ -11,13 +11,21 @@ test('roles, zone access and double assignment', async (t) => {
     return { status: res.status, ...(await res.json()) };
   };
   const user = await call('/auth/signup', { name: 'A', email: 'a@example.com', password: 'password123', role: 'CITY_MANAGER' });
-  assert.equal(user.profile.role, 'POD_SUPERVISOR');
-  const data = await call('/dashboard', null, user.token);
+  assert.equal(user.profile.role, 'CITY_MANAGER');
+  // A new account starts empty and never sees demo data
+  assert.equal((await call('/dashboard', null, user.token)).orders.length, 0);
+  assert.equal((await call('/workspace/demo', {}, user.token)).status, 200);
+  const mine = await call('/dashboard', null, user.token);
+  assert.equal(mine.orders.length, 12);
+  const sup = await call('/auth/demo', { role: 'POD_SUPERVISOR' });
+  assert.equal((await call('/workspace/clear', {}, sup.token)).status, 403);
+  assert.equal((await call(`/orders/${mine.orders[0].id}/deliver`, {}, sup.token)).status, 409);
+  const data = await call('/dashboard', null, sup.token);
   assert.ok(data.orders.every((o) => o.zone === 'Malviya Nagar'));
-  assert.equal((await call('/orders', { zone: 'C-Scheme' }, user.token)).status, 409);
+  assert.equal((await call('/orders', { zone: 'C-Scheme' }, sup.token)).status, 409);
   const waiting = data.orders.find((o) => !o.riderId);
   const busy = data.orders.find((o) => o.riderId);
-  assert.equal((await call(`/orders/${waiting.id}/assign`, { riderId: busy.riderId }, user.token)).status, 409);
+  assert.equal((await call(`/orders/${waiting.id}/assign`, { riderId: busy.riderId }, sup.token)).status, 409);
   assert.equal((await call('/dashboard', null, 'bad')).status, 401);
 
   // Two managers assign the same waiting order: only the first one wins
@@ -32,7 +40,7 @@ test('roles, zone access and double assignment', async (t) => {
   // Surge: supervisors are blocked, managers are saved and new orders use it
   const boss = await call('/auth/demo', { role: 'CITY_MANAGER' });
   const surge = { zone: 'C-Scheme', surge: 1.5 };
-  assert.equal((await call('/hubs/surge', surge, user.token)).status, 403);
+  assert.equal((await call('/hubs/surge', surge, sup.token)).status, 403);
   assert.equal((await call('/hubs/surge', surge, boss.token)).status, 200);
   await call('/orders', { zone: 'C-Scheme' }, boss.token);
   assert.ok((await call('/dashboard', null, boss.token)).orders.some((o) => o.amount === 375));
@@ -48,7 +56,7 @@ test('roles, zone access and double assignment', async (t) => {
   assert.equal((await call('/rider/me', null, rider)).order.picked, false);
   await call('/rider/pickup', {}, rider);
   assert.equal((await call('/rider/me', null, rider)).order.picked, true);
-  assert.equal((await call('/rider/2/link', {}, user.token)).status, 404);
+  assert.equal((await call('/rider/2/link', {}, sup.token)).status, 404);
   assert.equal((await call('/auth/reset', { token: 'fake', password: 'password123' })).status, 400);
 
   // A new rider link cancels the old one
@@ -58,7 +66,7 @@ test('roles, zone access and double assignment', async (t) => {
 
   // Co-pilot without an API key returns database facts, limited to the user's zone
   delete process.env.GROQ_API_KEY;
-  const brief = await call('/copilot', { question: 'status' }, user.token);
+  const brief = await call('/copilot', { question: 'status' }, sup.token);
   assert.equal(brief.ai, false);
   assert.ok(brief.answer.includes('Malviya Nagar') && !brief.answer.includes('C-Scheme'));
 

@@ -17,7 +17,7 @@ export function hubRoutes(query, notify) {
       [place] = await found.json();
     } catch { return fail(res, 502, 'Place search is busy. Try again in a minute.'); }
     if (!place) return fail(res, 404, 'Place not found in India. Check the spelling.');
-    const rows = await query('INSERT INTO hubs (name, lat, lng) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING RETURNING id', [name, Number(place.lat), Number(place.lon)]);
+    const rows = await query('INSERT INTO hubs (name, lat, lng, org_id) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id', [name, Number(place.lat), Number(place.lon), req.user.org]);
     if (!rows.length) return fail(res, 409, 'This zone already exists');
     notify();
     res.json({ ok: true });
@@ -27,7 +27,7 @@ export function hubRoutes(query, notify) {
     if (req.user.role !== 'CITY_MANAGER') return fail(res, 403, 'Only City Managers can change surge');
     const surge = Number(req.body?.surge);
     if (!(surge >= 1 && surge <= 2)) return fail(res, 400, 'Surge must be between 1 and 2');
-    const rows = await query('UPDATE hubs SET surge = $1 WHERE name = $2 RETURNING id', [surge, String(req.body?.zone)]);
+    const rows = await query('UPDATE hubs SET surge = $1 WHERE name = $2 AND org_id = $3 RETURNING id', [surge, String(req.body?.zone), req.user.org]);
     if (!rows.length) return fail(res, 404, 'Zone not found');
     notify();
     res.json({ ok: true });

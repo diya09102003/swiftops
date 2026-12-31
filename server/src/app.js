@@ -10,6 +10,7 @@ import { requireAuth } from './middleware/requireAuth.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
 import { fleetRoutes } from './routes/fleetRoutes.js';
+import { workspaceRoutes } from './routes/workspaceRoutes.js';
 import { orderRoutes } from './routes/orderRoutes.js';
 
 export function createApp(query, notify = () => {}) {
@@ -28,6 +29,7 @@ export function createApp(query, notify = () => {}) {
   app.use('/api/hubs', requireAuth, hubRoutes(query, notify));
   app.use('/api/dashboard', requireAuth, dashboardRoutes(query));
   app.use('/api/riders', requireAuth, fleetRoutes(query, notify));
+  app.use('/api/workspace', requireAuth, workspaceRoutes(query, notify));
   app.use('/api/orders', requireAuth, orderRoutes(query, notify));
   // In production the same server also serves the built frontend
   const dist = fileURLToPath(new URL('../../client/dist', import.meta.url));

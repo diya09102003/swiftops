@@ -20,6 +20,12 @@ export async function createDb(dir = './pgdata') {
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_hash TEXT, ADD COLUMN IF NOT EXISTS reset_expires TIMESTAMPTZ',
     'ALTER TABLE orders ADD COLUMN IF NOT EXISTS picked_at TIMESTAMPTZ',
     'ALTER TABLE riders ADD COLUMN IF NOT EXISTS link_version INT NOT NULL DEFAULT 0',
+    // Each account has its own workspace; org 0 is the shared demo
+    'ALTER TABLE hubs ADD COLUMN IF NOT EXISTS org_id INT NOT NULL DEFAULT 0',
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS org_id INT NOT NULL DEFAULT 0',
+    'ALTER TABLE hubs DROP CONSTRAINT IF EXISTS hubs_name_key',
+    'CREATE UNIQUE INDEX IF NOT EXISTS hubs_org_name ON hubs (org_id, name)',
+    "UPDATE users SET org_id = id, role = 'CITY_MANAGER', hub_id = NULL WHERE org_id = 0 AND email NOT LIKE '%.demo@example.com'",
   ]) await query(sql);
 
   if (!(await query('SELECT 1 FROM hubs LIMIT 1')).length) {

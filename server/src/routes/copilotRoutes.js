@@ -2,15 +2,15 @@ import { Router } from 'express';
 import { fail } from '../utils/http.js';
 
 // All numbers come from SQL; the model only words the answer. hub is null for managers.
-async function liveFacts(query, hub) {
+async function liveFacts(query, hub, org) {
   const zones = await query(`SELECT h.name AS zone,
       count(o.id) FILTER (WHERE o.delivered_at IS NULL)::int AS active,
       count(o.id) FILTER (WHERE o.delivered_at IS NULL AND o.created_at < now() - interval '35 minutes')::int AS late,
       count(o.id) FILTER (WHERE o.delivered_at IS NULL AND o.created_at < now() - interval '35 minutes' AND o.rider_id IS NULL)::int AS late_without_rider,
       count(o.id) FILTER (WHERE o.delivered_at IS NULL AND o.created_at < now() - interval '35 minutes' AND o.rider_id IS NOT NULL AND o.picked_at IS NULL)::int AS late_not_picked_up
-    FROM hubs h LEFT JOIN orders o ON o.hub_id = h.id WHERE $1::int IS NULL OR h.id = $1 GROUP BY h.id ORDER BY h.id`, [hub]);
+    FROM hubs h LEFT JOIN orders o ON o.hub_id = h.id WHERE h.org_id = $2 AND ($1::int IS NULL OR h.id = $1) GROUP BY h.id ORDER BY h.id`, [hub, org]);
   const free = await query(`SELECT h.name AS zone, r.name FROM riders r JOIN hubs h ON h.id = r.hub_id
-    WHERE ($1::int IS NULL OR r.hub_id = $1) AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.rider_id = r.id AND o.delivered_at IS NULL) ORDER BY r.id`, [hub]);
+    WHERE h.org_id = $2 AND ($1::int IS NULL OR r.hub_id = $1) AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.rider_id = r.id AND o.delivered_at IS NULL) ORDER BY r.id`, [hub, org]);
   return zones.map((z) => ({ ...z, free_riders: free.filter((r) => r.zone === z.zone).map((r) => r.name) }));
 }
 
@@ -50,7 +50,7 @@ export function copilotRoutes(query) {
     const question = String(req.body?.question ?? '').trim();
     if (!question || question.length > 300) return fail(res, 400, 'Ask a question of up to 300 characters');
     if (GREETING.test(question)) return res.json({ answer: WELCOME, ai: true });
-    const facts = await liveFacts(query, req.user.hub);
+    const facts = await liveFacts(query, req.user.hub, req.user.org);
     if (!process.env.GROQ_API_KEY) return res.json({ answer: plain(facts), ai: false });
     try {
       res.json({ answer: clean(await askGroq(question, facts)), ai: true });
